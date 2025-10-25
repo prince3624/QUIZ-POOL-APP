@@ -2,17 +2,19 @@ import sqlite3
 from tkinter import messagebox
 import os
 
-# *** আপনার নির্দিষ্ট পাথ ব্যবহার করা হয়েছে ***
-# D: ড্রাইভের পাথে দুটো করে ব্যাকস্ল্যাশ (\\) ব্যবহার করা হয়েছে
-DATABASE_NAME = "D:\\SDP project\\quiz_pool.db" 
+# *** সংশোধিত: রিলেটিভ পাথ (Relative Path) ব্যবহার করা হলো ***
+# এটি 'QUIZ-POOL-APP' ফোল্ডারের মধ্যেই quiz_pool.db ফাইলটি খুঁজবে বা তৈরি করবে।
+DATABASE_NAME = "quiz_pool.db" 
 
 def connect_db():
     """SQLite ডেটাবেসের সাথে সংযোগ স্থাপন করে।"""
     conn = None
     try:
+        # SQLite ফাইলটি কানেক্ট করবে
         conn = sqlite3.connect(DATABASE_NAME)
         return conn
     except sqlite3.Error as e:
+        # যদি কানেকশন ব্যর্থ হয়, তবে Tkinter উইন্ডোতে ত্রুটি দেখাবে
         messagebox.showerror("Database Error", f"Error connecting to database: {e}")
         return None
 
@@ -34,7 +36,7 @@ def initialize_db():
                     correct_option INTEGER NOT NULL
                 )
             """)
-            # টেবিল তৈরি হওয়ার পরেই ফাইলটি ডিস্কে সেভ হবে, যা নিশ্চিত করে ফাইলটি তৈরি হয়েছে।
+            # নিশ্চিত করে ফাইলটি ডিস্কে সেভ হবে
             conn.commit() 
         except sqlite3.Error as e:
             messagebox.showerror("Database Error", f"Error initializing database: {e}")
@@ -43,14 +45,13 @@ def initialize_db():
 
 def load_quiz_data():
     """ডেটাবেস থেকে সব কুইজের ডেটা লোড করে। (db_id সহ ৪টি ভ্যালু ফেরত দেবে)"""
-    # ডেটা লোড করার আগে ইনিশিয়ালাইজ করা জরুরি, যাতে ফাইলটি তৈরি হয়
     initialize_db() 
     conn = connect_db()
     quiz_data = {}
     if conn is not None:
         try:
             cursor = conn.cursor()
-            # ID (row[0]) সহ ৪টি ভ্যালু আনছে
+            # ID (row[0]) সহ ৪টি ভ্যালু আনছে (ValueError ফিক্স করা আছে)
             cursor.execute("SELECT id, subject, question, option1, option2, option3, option4, correct_option FROM quiz_questions ORDER BY subject, id")
             rows = cursor.fetchall()
 
